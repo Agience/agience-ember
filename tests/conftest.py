@@ -24,6 +24,16 @@ del _os
 
 import sys
 from pathlib import Path
+# Every temporary file or folder this run makes, by `tempfile` (`mkdtemp()` included) or by a
+# subprocess (`TMPDIR`), goes in one folder of its own, removed when the run ends. A CI host keeps its
+# temp directory in memory, and a folder left by every run fills it.
+import atexit as _tmp_atexit  # noqa: E402 (after the BLAS pin, as the imports above)
+import shutil as _tmp_shutil  # noqa: E402
+import tempfile as _tmp_tempfile  # noqa: E402
+_RUN_TMP = _tmp_tempfile.mkdtemp(prefix="ember-tests-")
+_tmp_tempfile.tempdir = _RUN_TMP
+_nb_os.environ["TMPDIR"] = _RUN_TMP
+_tmp_atexit.register(_tmp_shutil.rmtree, _RUN_TMP, ignore_errors=True)
 
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:

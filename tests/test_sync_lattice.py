@@ -1,4 +1,4 @@
-"""Unit E — `mantle.mesh.sync` and `mantle.mesh.federation` against a real lattice store.
+"""Unit E — `mantle.mesh.sync` against a real lattice store.
 
 Every test here states an invariant of the mesh surface: what may enter a published leaf, what an
 apply counts as handled, what a consumed edge is stamped with, and what two converged nodes must
@@ -30,7 +30,7 @@ if _MANTLE.is_dir() and str(_MANTLE) not in sys.path:
 
 lattice = pytest.importorskip("mantle.db", reason="lattice store not on the path")
 
-from mantle.mesh import federation, sync  # noqa: E402
+from mantle.mesh import sync  # noqa: E402
 
 
 # ── fakes ────────────────────────────────────────────────────────────────────────────────────────
@@ -597,38 +597,6 @@ def test_consume_queue_is_idempotent_across_replays(store):
     assert sync.consumed_pending(store)["pending"] == ["rp"]
 
 
-# ── federation ───────────────────────────────────────────────────────────────────────────────────
-def test_export_page_pages_by_keyset(store):
-    for i in range(10):
-        store.artifacts.put_artifact({"id": "f%02d" % i, "content_type": "text/markdown"})
-    seen, after = [], ""
-    while True:
-        pg = federation.export_page(store, 0, 3, after=after)
-        if not pg["artifacts"]:
-            break
-        seen += [a["doc"]["id"] for a in pg["artifacts"]]
-        if pg["next_after"] == after:
-            break
-        after = pg["next_after"]
-    assert seen == sorted(seen) and len(set(seen)) == 10
-
-
-def test_export_page_refuses_a_dropped_cursor(store):
-    """`export_page` raises when handed an offset with no cursor. `genesis.py`'s op.mesh.export
-    handler does not forward `after`, and serving page 1 for every offset would be a plausible
-    wrong answer: the caller receives rows, so nothing looks broken."""
-    store.artifacts.put_artifact({"id": "q", "content_type": "text/markdown"})
-    with pytest.raises(RuntimeError, match="after"):
-        federation.export_page(store, 25, 25)
-
-
-def test_export_page_still_excludes_operational(store):
-    store.artifacts.put_artifact({"id": "ok", "content_type": "text/markdown"})
-    sync._put_op(store, {"id": "cur", "content_type": sync._S3SYNC_CT})
-    pg = federation.export_page(store, 0, 50)
-    assert [a["doc"]["id"] for a in pg["artifacts"]] == ["ok"]
-
-
 # ── the lattice path answers through the lattice API ─────────────────────────────────────────────
 def test_no_skip_reaches_the_lattice_path(store, s3):
     """No mesh entrypoint issues raw SQL against a lattice store. `SKIP` degrades badly with table
@@ -658,7 +626,6 @@ def test_no_skip_reaches_the_lattice_path(store, s3):
     sync._replicated_count(store)
     sync.mesh_lag(store)
     sync.publish_backlog_now(store)
-    federation.export_page(store, 0, 5)
     assert calls == []
 
 

@@ -7,6 +7,9 @@ without a network.
 """
 from __future__ import annotations
 
+import base64
+import json
+
 import numpy as np
 import pytest
 
@@ -145,10 +148,84 @@ def test_the_channel_never_imports_the_platform() -> None:
         assert banned not in text
 
 
-def test_serve_is_an_honest_seam(tmp_path) -> None:
-    """The inward direction is unimplemented, and `serve()` raises `NotImplementedError` at the
-    point of call rather than appearing to work. The outward path is independent of it."""
-    e, priv = _leaf(tmp_path)
-    ch = MeshChannel(e.cache.node, e.authority_pub, lambda p, r: (None, None))
-    with pytest.raises(NotImplementedError):
-        ch.serve()
+class _FakeSocket:
+    """A relay socket in a list: recv() hands out the queued frames, then None (closed)."""
+
+    def __init__(self, frames):
+        self._in = list(frames)
+        self.sent = []
+
+    def recv(self):
+        return self._in.pop(0) if self._in else None
+
+    def send(self, frame):
+        self.sent.append(frame)
+
+
+def _serve(tmp_path, frames, tools):
+    e, _ = _leaf(tmp_path)
+    sock = _FakeSocket(frames)
+    MeshChannel(e.cache.node, e.authority_pub, lambda p, r: (None, None),
+                link=sock, tools=tools).serve()
+    return sock.sent
+
+
+def _invoke(rid, name, **arguments):
+    return {"type": "invoke_tool", "v": 1, "id": rid, "ts": 0.0,
+            "payload": {"request_id": rid, "server_id": "local-mcp:notes", "tool_name": name,
+                        "arguments": arguments}}
+
+
+def test_serve_answers_invoke_tool_for_a_registered_tool_and_errors_for_an_unknown_one(tmp_path):
+    sent = _serve(tmp_path, [_invoke("r1", "add", a=2, b=3), _invoke("r2", "missing")],
+                  {"add": lambda a, b: {"sum": a + b}})
+    assert [f["type"] for f in sent] == ["tool_result", "tool_result"]
+    assert sent[0]["payload"] == {"request_id": "r1", "ok": True, "result": {"sum": 5}, "error": None}
+    assert sent[1]["payload"]["request_id"] == "r2"
+    assert sent[1]["payload"]["ok"] is False
+    assert sent[1]["payload"]["error"]["code"] == "NOT_FOUND"
+
+
+def test_a_failing_tool_is_an_error_frame_and_the_loop_goes_on(tmp_path):
+    def boom():
+        raise RuntimeError("disk full")
+    sent = _serve(tmp_path, [_invoke("r1", "boom"), _invoke("r2", "ok")],
+                  {"boom": boom, "ok": lambda: "fine"})
+    assert sent[0]["payload"]["error"] == {"code": "EXECUTION_ERROR", "message": "disk full"}
+    assert sent[1]["payload"]["result"] == "fine"
+
+
+def _mcp(rid, body):
+    raw = body if isinstance(body, bytes) else json.dumps(body).encode()
+    return {"type": "mcp_request", "v": 1, "id": rid, "ts": 0.0,
+            "payload": {"server_id": "s", "mcp_server": {"local_server_id": "notes"},
+                        "method": "POST", "path": "/mcp", "headers": {},
+                        "body": base64.b64encode(raw).decode(), "deadline_ms": 1000}}
+
+
+def test_serve_answers_the_crystal_mcp_request_envelope(tmp_path):
+    call = {"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+            "params": {"name": "add", "arguments": {"a": 1, "b": 1}}}
+    sent = _serve(tmp_path, [_mcp("m1", call),
+                             _mcp("m2", {"jsonrpc": "2.0", "id": 8, "method": "tools/list"}),
+                             _mcp("m3", {"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                                         "params": {"name": "nope"}}),
+                             _mcp("m4", b"not json")],
+                  {"add": lambda a, b: a + b})
+    assert [f["id"] for f in sent] == ["m1", "m2", "m3", "m4"]
+    assert all(f["type"] == "mcp_response" for f in sent)
+    ok = sent[0]["payload"]
+    assert ok["ok"] is True and ok["status"] == 200
+    assert json.loads(base64.b64decode(ok["body"])) == {"jsonrpc": "2.0", "id": 7, "result": 2}
+    listed = json.loads(base64.b64decode(sent[1]["payload"]["body"]))
+    assert listed["result"] == {"tools": [{"name": "add"}]}
+    assert sent[2]["payload"] == {"ok": False, "error": {"code": "NOT_FOUND",
+                                                         "message": "unknown local tool 'nope'"}}
+    assert sent[3]["payload"]["error"]["code"] == "BAD_REQUEST"
+
+
+def test_serve_ignores_other_frames_and_returns_without_a_link(tmp_path):
+    assert _serve(tmp_path, [{"type": "ping", "id": "x", "payload": {}}], {}) == []
+    (tmp_path / "b").mkdir()
+    e, _ = _leaf(tmp_path / "b")
+    assert MeshChannel(e.cache.node, e.authority_pub, lambda p, r: (None, None)).serve() is None

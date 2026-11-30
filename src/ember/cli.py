@@ -100,6 +100,17 @@ def cmd_serve(args) -> int:
         return 0
 
 
+def cmd_relay(args) -> int:
+    """Hold the relay socket open and forward each call to the local MCP server."""
+    from ember.runtime.relay_client import forward_to, run, token_file
+    print(f"ember relaying {args.uri} to {args.server_url}; Ctrl-C to stop.")
+    try:
+        run(args.uri, token_file(args.token_file), mcp=forward_to(args.server_url))
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 def main(argv: Optional[list] = None) -> int:
     p = argparse.ArgumentParser(prog="ember", description="Ember — the local Agience leaf/agent")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -132,6 +143,13 @@ def main(argv: Optional[list] = None) -> int:
     sv.add_argument("-k", type=int, default=6, help="max evidence spans per answer")
     sv.add_argument("--watch", default="", help="workspace dir to watch for live reindex on change")
     sv.set_defaults(func=cmd_serve)
+
+    rl = sub.add_parser("relay", help="share a local MCP server through the platform's relay")
+    rl.add_argument("--uri", required=True, help="the relay socket, wss://<host>/relay/v1/connect")
+    rl.add_argument("--server-url", required=True, help="the local MCP server's URL")
+    rl.add_argument("--token-file", required=True,
+                    help="file holding the relay delegation; read again on every connect")
+    rl.set_defaults(func=cmd_relay)
 
     args = p.parse_args(argv)
     return args.func(args)

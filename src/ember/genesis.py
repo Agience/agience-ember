@@ -1203,9 +1203,6 @@ CONTROL_OPS = [
     ("op.mesh.status", "the write-scaling mesh view: aggregates THIS shard + every peer shard "
      "(EMBER_PEERS) into one universe — total artifacts, per-shard reachability, ρ. The two "
      "boxes each hold a disjoint half; this is how they read as one"),
-    ("op.mesh.pull", "AUTHORITATIVE replication: pull every peer's artifacts (with full content) "
-     "INTO this store so the local universe contains everything. Bounded + cursor-resumable; run "
-     "repeatedly to drain the peers. This is how D: becomes the single source of truth"),
     ("op.content.promote", "async content tiering: copy this box's local content-cache ciphertext UP "
      "to the OVH origin (content.agience.ai) so the durable shared store holds every blob. Content-"
      "addressed → idempotent (skips refs already there); bounded + cursor-resumable"),
@@ -2149,12 +2146,6 @@ def invoke(store, operator_id: str, arguments: Optional[Dict[str, Any]] = None,
         _rho = (_METRICS_CACHE.get("val") or {}).get("rho")
         return {"operator": operator_id,
                 "result": _meshfed.mesh_status(store.artifacts.count(), local_rho=_rho)}
-    if operator_id == "op.mesh.export":       # peer side: hand a page of artifacts (docs; +content opt)
-        from mantle.mesh import federation as _meshfed
-        return {"operator": operator_id,
-                "result": _meshfed.export_page(store, int(args.get("offset", 0)),
-                                               int(args.get("limit", 25)),
-                                               with_content=bool(args.get("with_content", False)))}
     # ── anti-entropy mesh sync (memory-bounded, content-addressed, delta-only) ──────────────────
     if operator_id == "op.mesh.reconcile":     # the one sync path: Merkle anti-entropy over S3 —
         from mantle.mesh import sync as _sync         # publish my tree incrementally + pull only differing
@@ -2175,12 +2166,6 @@ def invoke(store, operator_id: str, arguments: Optional[Dict[str, Any]] = None,
         return {"operator": operator_id,
                 "result": content_tier.promote_local_content(
                     store, max_refs=int(args.get("max_refs", 2000)), page=int(args.get("page", 200)))}
-    if operator_id == "op.mesh.pull":         # authoritative side: replicate every peer INTO here
-        from mantle.mesh import federation as _meshfed
-        return {"operator": operator_id,
-                "result": _meshfed.pull_from_peers(store, max_pages=int(args.get("max_pages", 40)),
-                                                   page=int(args.get("page", 25)),
-                                                   with_content=bool(args.get("with_content", False)))}
     if operator_id == "op.provenance.audit":
         if args.get("backfill") or args.get("apply"):
             bf = backfill_provenance(store, apply=True)

@@ -5,6 +5,20 @@ All notable changes to `agience-ember` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-11-30
+
+### Added
+- `ember relay`, a command that holds the relay socket open and forwards each call to the local MCP server. It takes `--uri`, `--server-url` and `--token-file`.
+- The relay answers `invoke_tool` frames from the local tool registry and `mcp_request` frames from the local MCP server.
+- `websockets` (13.0 or later) is a declared dependency, for the relay socket.
+
+### Removed
+- The `op.mesh.pull` and `op.mesh.export` operators. The digest sync, `op.mesh.reconcile`, is the one sync path.
+- The pool's scheduled mesh pull.
+
+### Changed
+- Test fixtures set up their own ontology state, so the suite passes with two workers, and the relay test serves one connection.
+
 ## [0.2.5] - 2026-11-08
 
 ### Removed

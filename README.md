@@ -156,7 +156,8 @@ Windows and `$XDG_CACHE_HOME/agience-ember` elsewhere.
 
 Scaffold. The read path is real and tested disconnected, the cache survives a restart, and the
 outward relay refill — miss → pull → verify → answer — is live over an injected transport, so it is
-tested with no socket. The inward `serve()` direction is a seam.
+tested with no socket. The inward `serve()` direction answers `invoke_tool` and `mcp_request`
+frames from a local tool registry over an injected link, tested with a fake socket.
 
 To work on Ember itself, see [`CONTRIBUTING.md`](CONTRIBUTING.md), which lists what the suite needs.
 

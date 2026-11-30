@@ -330,6 +330,14 @@ def _install_offline_wordnet() -> bool:
     if getattr(wn, "_SOURCE", None) is not None:
         wn.bind(None)
 
+    # The corpus geometry (ξ and the propagation floor) is derived from the index and cached in
+    # `ember.ontology.match` against the store's transducer stamp. A test that read geometry before
+    # this index existed leaves `None` cached there, and installing an index does not move that
+    # stamp, so the stale `None` re-verifies and every propagation reads as unmeasured. Dropping the
+    # cache here makes the geometry derive from the index this fixture establishes.
+    from ember.ontology import match as _match
+    _match._GEOM_CACHE.clear()
+
     if _index_is_usable(wn):
         return True
     try:

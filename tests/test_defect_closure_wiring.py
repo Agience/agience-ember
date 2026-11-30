@@ -191,7 +191,7 @@ def _dispatchable_operator_ids() -> set:
 
     An independent oracle: a list maintained beside the daemon would drift with it, and `invoke`'s
     own `"invokable"` error field is hand-maintained and incomplete — it omits `op.mesh.reconcile`,
-    `op.mesh.manifest`, `op.mesh.export`, `op.mesh.reach`, `op.recognize`, `op.respond`, `op.learn`,
+    `op.mesh.manifest`, `op.mesh.reach`, `op.recognize`, `op.respond`, `op.learn`,
     `op.thought` and `op.act`, all of which dispatch. This reads the `operator_id == "…"` /
     `operator_id in (…)` comparisons and the `SOURCE_INGESTERS` keys."""
     path = _EMBER / "genesis.py"

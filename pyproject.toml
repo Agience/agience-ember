@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agience-ember"
-version = "0.2.5"
+version = "0.2.6"
 description = "Ember — an observer unit: the Agience local leaf/cache, two-way, holds its own shards and runs disconnected. Import name is `ember`."
 readme = { file = "README.md", content-type = "text/markdown" }
 # 3.11, matching every package below it. Ember imports `agience-prism`, `agience-crystal` and
@@ -88,6 +88,7 @@ dependencies = [
                           # acyclic.
     "httpx>=0.27",        # BSD — ember/mantle_api.py, imported by ember/__init__.py, calls
                           # Mantle's API. Mantle declares httpx only for its service install.
+    "websockets>=13.0",   # BSD — ember/runtime/relay_client.py holds the relay socket open.
 ]
 # `sklearn`, `nltk`, `datasets`, `huggingface_hub`, `pyarrow` and `wn` are imported inside functions
 # in ember/corpus/ and ember/genesis.py, and are declared nowhere. They are corpus-build tools

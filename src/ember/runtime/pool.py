@@ -496,14 +496,6 @@ def schedule(store) -> Dict[str, Any]:
     if enqueue(store, "op.content.promote", {"max_refs": 2000, "page": 200}, key="content:promote",
                priority=1, cooldown_s=30)["enqueued"]:
         enq += 1
-    # 5) mesh pull — if this box has peers (EMBER_PEERS), replicate their artifacts into here so the
-    #    local store stays authoritative. Bounded + cursor-resumable, so re-running drains the peers.
-    #    A no-op on boxes without peers (the ingest shards). High priority, so this box's authority
-    #    does not lag its peers.
-    if os.getenv("EMBER_PEERS", "").strip():
-        if enqueue(store, "op.mesh.pull", {"max_pages": 20, "page": 200}, key="mesh:pull",
-                   priority=4, cooldown_s=20)["enqueued"]:
-            enq += 1
     return {"enqueued": enq}
 
 

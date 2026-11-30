@@ -6,7 +6,7 @@ platform (outward). Both directions ride one outbound WebSocket to
 socket carries ``invoke_tool`` down (cloud -> local, see ``serve()``) and shard refills up (local
 -> cloud, see ``fetch_regions``).
 
-    inward   chorus --invoke_tool-->  Ember --> local MCP servers / tools     (serve(), a seam)
+    inward   chorus --invoke_tool-->  Ember --> local MCP servers / tools     (serve())
     outward  local service --> Ember --(cache miss)--> pull shards from mantle (fetch_regions)
 
 Transport is injected, which makes the license boundary structural
@@ -18,11 +18,21 @@ to remember — it is the *shape of the type*: the platform is a function argume
 
 Outward refill is a leaf -> cloud fetch, which is an ordinary **outbound** request (plain HTTPS to
 mantle.agience.ai works behind NAT); the WebSocket is only needed for the cloud-*initiated*
-inward direction. So `fetch_regions` is single-peer and simple; `serve()` is the WS-driven seam.
+inward direction. So `fetch_regions` is single-peer and simple; `serve()` reads frames from an
+injected link (the WebSocket client in production, a list in tests) and answers each one from a
+local tool registry. Frames are the relay envelope ``{type, v, id, ts, payload}``:
+
+    invoke_tool  {request_id, tool_name, arguments}  ->  tool_result {request_id, ok, result, error}
+    mcp_request  {body: base64 JSON-RPC, ...}        ->  mcp_response {ok, status, headers, body}
+                                                         or {ok: false, error: {code, message}}
 """
 from __future__ import annotations
 
-from typing import List, Optional, Protocol, Sequence, Tuple
+import base64
+import binascii
+import json
+import time
+from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple
 
 from mantle.mesh.manifest import ShardManifest
 from mantle.mesh.node import MeshNode, ShardVerifyError
@@ -33,6 +43,100 @@ GetShard = "Callable[[str, str], Tuple[Optional[ShardManifest], Optional[dict]]]
 
 # The Refill answer_query wants: missing region ids -> the ones actually obtained + verified.
 Refill = "Callable[[Sequence[str]], List[str]]"
+
+# The local tool registry: tool name -> handler(**arguments) -> a JSON-serializable result.
+Tools = Mapping[str, Callable[..., Any]]
+
+
+class Link(Protocol):
+    """The frame transport ``serve()`` reads from and writes to: the relay WebSocket client."""
+
+    def recv(self) -> Optional[dict]:
+        """The next frame, or None once the link is closed."""
+        ...
+
+    def send(self, frame: dict) -> None:
+        ...
+
+
+def _frame(type_: str, id_: str, payload: dict) -> dict:
+    return {"type": type_, "v": 1, "id": id_, "ts": time.time(), "payload": payload}
+
+
+#: An MCP answerer: (frame id, mcp_request payload) -> the mcp_response frame.
+Mcp = Callable[[str, dict], dict]
+
+
+def answer_frame(frame: dict, tools: Tools, mcp: Optional[Mcp] = None) -> Optional[dict]:
+    """The reply to one inward frame, or None for a frame type this leaf does not answer.
+
+    An ``mcp_request`` goes to ``mcp`` when one is given (the owner's local MCP server, see
+    ``relay_client.forward_to``), and is otherwise answered from ``tools``.
+
+    A tool that is not registered, a malformed body, or a tool that raises is an error reply, never
+    an exception: one bad request does not end the loop."""
+    kind = frame.get("type")
+    payload = frame.get("payload") or {}
+    if kind == "invoke_tool":
+        request_id = str(payload.get("request_id") or frame.get("id") or "")
+        ok, result, error = _call(tools, str(payload.get("tool_name") or ""),
+                                  payload.get("arguments") or {})
+        return _frame("tool_result", request_id,
+                      {"request_id": request_id, "ok": ok, "result": result, "error": error})
+    if kind == "mcp_request":
+        if mcp is not None:
+            return mcp(str(frame.get("id") or ""), payload)
+        return _answer_mcp(str(frame.get("id") or ""), payload, tools)
+    return None
+
+
+def serve_link(link: Link, tools: Tools, *, mcp: Optional[Mcp] = None) -> None:
+    """Answer the link's frames until it closes: one reply per frame this leaf answers."""
+    while True:
+        frame = link.recv()
+        if frame is None:
+            return None
+        reply = answer_frame(frame, tools, mcp)
+        if reply is not None:
+            link.send(reply)
+
+
+def _call(tools: Tools, name: str, arguments: dict) -> Tuple[bool, Any, Optional[Dict[str, str]]]:
+    handler = tools.get(name)
+    if handler is None:
+        return False, None, {"code": "NOT_FOUND", "message": f"unknown local tool {name!r}"}
+    try:
+        return True, handler(**dict(arguments)), None
+    except Exception as exc:                       # the tool's failure is the caller's answer
+        return False, None, {"code": "EXECUTION_ERROR", "message": str(exc)}
+
+
+def _answer_mcp(id_: str, payload: dict, tools: Tools) -> dict:
+    def error(code: str, message: str) -> dict:
+        return _frame("mcp_response", id_, {"ok": False, "error": {"code": code, "message": message}})
+
+    try:
+        raw = base64.b64decode(str(payload.get("body") or ""), validate=True)
+        rpc = json.loads(raw) if raw else {}
+    except (binascii.Error, ValueError):
+        return error("BAD_REQUEST", "body is not base64 JSON-RPC")
+    if not isinstance(rpc, dict):
+        return error("BAD_REQUEST", "body is not a JSON-RPC object")
+    method = rpc.get("method")
+    params = rpc.get("params") or {}
+    if method == "tools/list":
+        result: Any = {"tools": [{"name": n} for n in sorted(tools)]}
+    elif method == "tools/call":
+        ok, out, err = _call(tools, str(params.get("name") or ""), params.get("arguments") or {})
+        if not ok:
+            return error(err["code"], err["message"])
+        result = out
+    else:
+        return error("NOT_IMPLEMENTED", f"method {method!r} is not served by this leaf")
+    body = json.dumps({"jsonrpc": "2.0", "id": rpc.get("id"), "result": result}).encode("utf-8")
+    return _frame("mcp_response", id_, {"ok": True, "status": 200,
+                                        "headers": {"content-type": "application/json"},
+                                        "body": base64.b64encode(body).decode("ascii")})
 
 
 class Channel(Protocol):
@@ -75,11 +179,16 @@ class MeshChannel:
     region simply stays a miss.
     """
 
-    def __init__(self, node: MeshNode, authority_pub, get_shard, *, peer: str = "cloud") -> None:
+    def __init__(self, node: MeshNode, authority_pub, get_shard, *, peer: str = "cloud",
+                 link: Optional[Link] = None, tools: Optional[Tools] = None,
+                 mcp: Optional[Mcp] = None) -> None:
         self._node = node
         self._authority_pub = authority_pub
         self._get_shard = get_shard
         self._peer = peer
+        self._link = link
+        self._tools: Tools = tools or {}
+        self._mcp = mcp
 
     def fetch_regions(self, regions: Sequence[str]) -> List[str]:
         """Pull each region from the cloud, verify, import. A leaf<->cloud refill is single-peer,
@@ -101,16 +210,13 @@ class MeshChannel:
         return landed
 
     def serve(self) -> None:
-        """Inward direction: an honest seam, not yet implemented.
-
-        This is the cloud-initiated ``invoke_tool`` loop over the outbound WebSocket: the cloud
-        asks the leaf to run a local tool. It needs the real WS client plus a local tool registry
-        (which local MCP servers this leaf exposes), which is a larger piece. The outward path
-        (`fetch_regions`) is complete and independent — a leaf can refill without ever serving.
-        """
-        raise NotImplementedError(
-            "inward serve() is a seam: needs the WS client + a local tool registry (relay-host)"
-        )
+        """Inward direction: answer the cloud's frames from the local tool registry until the link
+        closes. Each ``invoke_tool`` or ``mcp_request`` gets exactly one reply; other frame types
+        are not this loop's and get none. With no link there is nothing to serve, and the outward
+        path (`fetch_regions`) works the same either way."""
+        if self._link is None:
+            return None
+        serve_link(self._link, self._tools, mcp=self._mcp)
 
     def as_refill(self, on_import=None) -> "Refill":
         """Adapt this channel to the ``Refill`` answer_query expects.
@@ -129,4 +235,5 @@ class MeshChannel:
         return _refill
 
 
-__all__ = ["Channel", "Disconnected", "MeshChannel", "GetShard", "Refill"]
+__all__ = ["Channel", "Disconnected", "MeshChannel", "GetShard", "Refill", "Link", "Mcp", "Tools",
+           "answer_frame", "serve_link"]

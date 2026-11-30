@@ -7,7 +7,7 @@ from _fakes import _FakeStore
 
 # ── id shaping ────────────────────────────────────────────────────────────────────────────────────
 def test_origin_id_from_name_is_urn():
-    assert origin.origin_id("Ikailo") == "urn:agience:origin:ikailo"
+    assert origin.origin_id("Example") == "urn:agience:origin:example"
 
 
 def test_origin_id_url_used_verbatim():

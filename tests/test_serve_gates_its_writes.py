@@ -17,7 +17,9 @@ recorders: the property is whether the handler reaches them, not what they do.
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -127,9 +129,16 @@ class _Store:
     content = None
 
 
-@pytest.fixture()
-def server(monkeypatch):
-    """`serve_openai` over a stand-in store, with genesis's two writers replaced by recorders."""
+@contextlib.contextmanager
+def _serving(monkeypatch):
+    """`serve_openai` over a stand-in store, with genesis's two writers replaced by recorders.
+
+    The server starts threads that outlive a request: the HTTP loop and the warm-up that reads the
+    ontology through the store it was handed. The ontology driver adopts a store named in a call as
+    its process-wide source, so a warm-up still running after the test would leave the stand-in
+    store as the source a later test reads. Leaving, this waits for every thread the server started
+    and puts the driver's source back as it found it."""
+    from crystal.ontology import driver as wn
     from ember import genesis
     from ember.runtime import capability, improve, runner
     from mantle.shard import local_store
@@ -154,7 +163,10 @@ def server(monkeypatch):
                         or {"stored": True, "id": "mem-1", "collection": "private.x"})
     monkeypatch.delenv("EMBER_INVOKE_TOKEN", raising=False)
     monkeypatch.delenv("EMBER_ALLOWED_ORIGINS", raising=False)
+    monkeypatch.setattr(wn, "_SOURCE", wn._SOURCE)
+    monkeypatch.setattr(wn, "_DEFAULT", wn._DEFAULT)
 
+    started = set(threading.enumerate())
     httpd = serve.serve_openai(port=0, host="127.0.0.1", ember=object())
     base = "http://127.0.0.1:%d" % httpd.server_address[1]
 
@@ -171,6 +183,33 @@ def server(monkeypatch):
         yield post, calls
     finally:
         httpd.shutdown()
+        httpd.server_close()
+        for t in set(threading.enumerate()) - started:
+            t.join(timeout=60)
+
+
+@pytest.fixture()
+def server(monkeypatch):
+    with _serving(monkeypatch) as s:
+        yield s
+
+
+def test_serving_leaves_no_thread_and_no_ontology_source_behind():
+    """A later test reads the ontology through the store it holds, not this file's stand-in."""
+    from crystal.ontology import driver as wn
+    from _fakes import _install_offline_wordnet
+
+    if not _install_offline_wordnet():          # the warm-up reads on only once an ontology answers
+        pytest.skip("WordNet not available in this environment")
+    source, before = wn._SOURCE, set(threading.enumerate())
+    with pytest.MonkeyPatch.context() as mp:
+        with _serving(mp):
+            pass
+    left = [t for t in set(threading.enumerate()) - before if t.is_alive()]
+    for t in left:
+        t.join(timeout=60)
+    assert not left, "threads the server started outlived it: %r" % [t.name for t in left]
+    assert wn._SOURCE is source
 
 
 def _chat(text):

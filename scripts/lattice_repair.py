@@ -15,8 +15,8 @@ indexes a moving table.
      2 collections + 20 grants + 4 identities). A pipeline re-run leaves these alone — `_fp(doc)`
      is computed before `put_vertex` stamps, so they match their stored fingerprint and skip — so
      this script is the path that repairs them. It uses the pipeline's constants: epoch
-     1970-01-01, claimant `genesis` rather than a node id, because "node 45 read its clock as
-     1970" is a claim node 45 never made.
+     1970-01-01, claimant `genesis` rather than a node id, because "a node read its clock as
+     1970" is a claim no node ever made.
 
   3. Confirm the ~2,000 `wn-*` rows whose enrichment-ledger `content_type` was None carry their
      type. `_project` recovers `ct` from the extract's column (verified populated for all
@@ -37,7 +37,7 @@ import sqlite3
 import sys
 import time
 
-DB_DEFAULT = "/home/builder/genesis/lattice/work/corpus.db"
+DB_DEFAULT = "lattice/work/corpus.db"
 GENESIS_EPOCH = "1970-01-01T00:00:00+00:00"
 GENESIS_TIME_CLAIMANT = "genesis"
 

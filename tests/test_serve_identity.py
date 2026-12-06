@@ -16,7 +16,7 @@ import types
 import pytest
 
 from ember.surface import serve
-from mantle.shard.curate import COMMONS_PRINCIPAL
+from mantle.shard.commons import COMMONS_PRINCIPAL
 
 # What an unauthenticated request resolves to. Both fields matter: the id is pinned from the
 # principal so `EMBER_DELEGATE_ID` cannot route the commons onto the process delegate's cache entry.

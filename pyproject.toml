@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agience-ember"
-version = "0.2.6"
+version = "0.2.7"
 description = "Ember — an observer unit: the Agience local leaf/cache, two-way, holds its own shards and runs disconnected. Import name is `ember`."
 readme = { file = "README.md", content-type = "text/markdown" }
 # 3.11, matching every package below it. Ember imports `agience-prism`, `agience-crystal` and
@@ -74,7 +74,7 @@ dependencies = [
                           # ImportError on the first import. This was undeclared while the manifest
                           # stated the rule it was breaking — it only ever resolved because every
                           # repo in this workspace happens to be `pip install -e`'d.
-    "entroptics==0.2.8",  # AGPL — the instrument. `ember/optics.py` is its one door and imports it
+    "entroptics==0.2.13",  # AGPL — the instrument. `ember/optics.py` is its one door and imports it
                           # eagerly. EXACT, not a floor: 0.2.x releases have changed measured values
                           # without changing the API, and `prism.vectors/screen_read_vectors.json`
                           # pins the values this version produces. Move this pin and the vectors

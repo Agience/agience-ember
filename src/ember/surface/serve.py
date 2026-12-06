@@ -201,7 +201,7 @@ def _resolve_delegate(handler, store):
     The commons delegate is the fallback. The process delegate is not, because it carries
     `EMBER_PRINCIPAL`, a real person on every deployed node — see §3.
     """
-    from mantle.shard import curate as _curate
+    from mantle.shard import commons as _commons
     from ember.runtime.delegate import Delegate
 
     # ── 1. origin is the IdP (§13.3, §13.11.1) ───────────────────────────────────────────────────
@@ -224,14 +224,14 @@ def _resolve_delegate(handler, store):
 
     # ── 2. the commons — no verified identity, which is not the same as no one.
     #
-    # The principal is `curate.COMMONS_PRINCIPAL`, named for what it is rather than
+    # The principal is `commons.COMMONS_PRINCIPAL`, named for what it is rather than
     # for an absence. An unauthenticated reader is the commons itself, reading what the commons
     # holds; §13.11.7's ground-zero layer is a real grounding, and CC/OA material belongs to it.
     # It reads operationally too: everything read or written on this port grounds at this principal,
     # so a conversation in `private.common@ground` is the commons' own record.
     #
     # The principal is passed explicitly. `Delegate.get` otherwise falls through to
-    # `os.getenv("EMBER_PRINCIPAL")` — which node 71's own `run-serve.ps1` sets to a real person —
+    # `os.getenv("EMBER_PRINCIPAL")` — which a deployed node's own `run-serve.ps1` sets to a real person —
     # and every unauthenticated request would then read through that person's light cone. That is an
     # extra grant rather than a missing one, so it shows up as a reader seeing more than the commons
     # holds rather than as a denied read. The deployment variable names who the node is; who an
@@ -245,8 +245,8 @@ def _resolve_delegate(handler, store):
     # commons — would get that cached object back with the `person=` argument discarded, screen
     # included. Naming the id from the principal makes the commons its own cognition by
     # construction, out of reach of either deployment variable.
-    return Delegate.get(store, person=_curate.COMMONS_PRINCIPAL,
-                        id="d." + _curate.COMMONS_PRINCIPAL)
+    return Delegate.get(store, person=_commons.COMMONS_PRINCIPAL,
+                        id="d." + _commons.COMMONS_PRINCIPAL)
 
 def _note_fault(faults: List[str], arm: str, exc: BaseException) -> None:
     """Record that an answering arm raised, and make that visible.
@@ -668,7 +668,7 @@ def serve_openai(port: int = 8091, host: str = "127.0.0.1", ember=None, *, k: in
             if store is not None and (self.path in ("/stats", "/console")
                                       or self.path.startswith("/facet/")
                                       or self.path.startswith("/api/console/")):
-                from urllib.parse import urlparse, parse_qs, unquote
+                from urllib.parse import urlparse, unquote
                 u = urlparse(self.path)
                 if u.path == "/stats":                      # raw local snapshot (instant; the mesh reads this)
                     from ember.surface import stats as _stats

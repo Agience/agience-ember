@@ -13,7 +13,7 @@ import types
 import pytest
 
 from ember.surface import serve
-from mantle.shard.curate import COMMONS_PRINCIPAL
+from mantle.shard.commons import COMMONS_PRINCIPAL
 
 _COMMONS = {"person": COMMONS_PRINCIPAL, "id": "d." + COMMONS_PRINCIPAL}
 

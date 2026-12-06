@@ -10,8 +10,8 @@
 set -euo pipefail
 
 # The peer is a box on the local network, so there is no default that could be right on
-# another checkout. Peer addresses live in `_fleet/peers/<node>/INVENTORY.md`, which is the
-# local tier and does not publish. Refuse rather than guess: a deploy aimed at the wrong host
+# another checkout. Peer addresses live in a private peer inventory, which is local
+# and does not publish. Refuse rather than guess: a deploy aimed at the wrong host
 # either fails obscurely or updates a box nobody meant to touch.
 PEER="${1:-${PEER:-}}"
 if [ -z "$PEER" ]; then

@@ -108,7 +108,7 @@ def write_stats(store) -> Dict[str, Any]:
     heavy = genesis._METRICS_CACHE.get("val") or {}     # last full scan (rho/coverage/dark/bytes)
     # Per-type counts ride the metrics scan that already happened (improve.metrics, cached 90s and
     # refreshed off the request path) and fall back to a live COUNT only when that cache is cold.
-    # `count(*) WHERE content_type = :ct` is cheap only on a selective value: measured on node 71
+    # `count(*) WHERE content_type = :ct` is cheap only on a selective value: measured on a deployed node
     # (5,657,386 rows), one index, one query shape — a 48-row type 0.12s, a 1-row type 0.00s,
     # text/markdown (~6M rows) timed out at 120s, over 1700x apart. wordnet is ~10^5 rows and the
     # concept count is unbounded, so counting them live on this 20s publish loop costs far more than
@@ -592,7 +592,7 @@ def _count_ct(store, content_type: str):
 
 
 # `CT_FETCH_CAP` is the largest matched-row count for which the indexed fetch is still the cheap
-# path. An index is cheap only on a selective value — measured on node 71 (5,657,386 rows), same
+# path. An index is cheap only on a selective value — measured on a deployed node (5,657,386 rows), same
 # index, same query shape: content_type='application/vnd.agience.task+json' (48 rows) 0.12s,
 # content-cursor (1 row) 0.00s, text/markdown (~6M rows) timed out at 120s, over 1700x apart.
 # Selectivity cannot be indexed away, so `list_by_content_type` serves small operational types and

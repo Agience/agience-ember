@@ -405,7 +405,7 @@ def host_artifact(host_id: str, *, probed: Optional[Dict[str, dict]] = None,
         # row with `created_by` NULL has no owner, no grant, and nothing for that walk to find. It
         # looks perfectly healthy in SQLite and 404s on every read.
         #
-        # Measured on node 71/home, 2026-08-25: `host.71` was in the lattice as exactly one
+        # Measured on a home node: `host.71` was in the lattice as exactly one
         # `host+json` row, with `get_artifact host.71` returning 404 and `list_artifacts` by that
         # content type returning `[]` — both true because the row carried no `created_by`.
         #

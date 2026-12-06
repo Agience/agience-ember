@@ -20,13 +20,13 @@ migration drops them from its store (`mantle.system.drop_plaintext_index`).
 
 Provenance
 ──────────
-Vendored from `agience-mantle`, `src/mantle/db/lattice/fts.py` (Apache-2.0,
+Vendored from `agience-mantle`, `src/mantle/db/lattice/fts.py` (Apache-2.0).
 That source path no longer exists in `agience-mantle` and is LEFT VERBATIM on purpose:
 an attribution records where code came from at the time it was taken, not where to find
 it now. `db/lattice/` was flattened to `db/`, and no `fts.py` survives anywhere in mantle
 — so this vendored copy is the surviving one. Repointing it would turn a dated provenance
 record into a false claim about today's tree. (checked 2026-08-26.)
-Copyright Ikailo Inc.), at commit `9768c5f`. Ember is its only remaining
+Taken at commit `9768c5f`. Ember is its only remaining
 consumer: `ember.ontology.corpus_stats`, `scripts/lattice_*.py`, `node/*.py` and
 `tests/test_fts_index.py`. Copied unmodified apart from this header, one import
 (`coverage`'s relative `from . import schema` became an absolute
@@ -88,7 +88,7 @@ import functools
 import re
 import sqlite3
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 # ── the schema, LATTICE-IMPLEMENTATION.md §2.1 ───────────────────────────────
@@ -817,7 +817,7 @@ def is_sealed(doc: Mapping) -> bool:
 
     This index is node-wide and answers which rows carry a word, with no grant check. It may hold
     only what the store already holds in the clear, the platform's public corpus. A person's
-    content is searched through Mantle's per-owner index, which checks grants (John, 2026-10-31)."""
+    content is searched through Mantle's per-owner index, which checks grants."""
     if doc.get("content_encrypted") or doc.get("node_sealed"):
         return True
     ctx = doc.get("context")

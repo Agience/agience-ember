@@ -1,4 +1,4 @@
-"""Ember's way to Mantle: Mantle's own HTTP API, never Mantle's store (John, 2026-11-02).
+"""Ember's way to Mantle: Mantle's own HTTP API, never Mantle's store.
 
 Ember keeps a store of its own, in its own folder and under its own key, for what is Ember's: its
 corpus, operators, index and records. What belongs to a person is Mantle's, and Ember reaches it
@@ -12,10 +12,10 @@ a memory (``remember``)            ``POST /artifacts`` (``container_id``)  the c
 the read check                     ``GET /grants/my-access`` (a verdict)   the caller's delegation
 =================================  ======================================  =====================
 
-Ember opens no key of a person's (John, 2026-11-02, review 10). The memory collection is the
+Ember opens no key of a person's (review 10). The memory collection is the
 person's own, made by Mantle at their sign-in on their own token; Ember names it by its derived id
 and never creates or reads it, so a memory is sealed to the collection's drop key, written without
-Read. Ember shares nothing (John, 2026-11-02, review 11): sharing happens only in the person's own
+Read. Ember shares nothing (review 11): sharing happens only in the person's own
 session. The read check asks Mantle for a verdict, never for content. Ember's index holds none of Mantle's rows.
 
 A person's act is made on that person's own Origin token, the one Ember verified for the request,

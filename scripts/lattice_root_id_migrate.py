@@ -33,7 +33,7 @@ import time
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="/home/builder/genesis/lattice/work/corpus.db")
+    ap.add_argument("--db", default="lattice/work/corpus.db")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 

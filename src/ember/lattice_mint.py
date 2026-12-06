@@ -17,7 +17,7 @@ its JWKS, its `models/person.py` row — which is a different thing from the uui
 
 Provenance
 ----------
-Vendored from `agience-mantle`, `src/mantle/lattice_mint.py` (Apache-2.0, Copyright Ikailo Inc.), at
+Vendored from `agience-mantle`, `src/mantle/lattice_mint.py` (Apache-2.0), at
 commit `9768c5f`; mantle removed it in `a7cfd0c`. These are mint helpers rather than storage
 primitives — they compose `put_artifact` / `add_edge` calls a caller could make itself — and ember is
 their only consumer, so they sit beside `ember/genesis.py`, their loudest caller, which re-exports
@@ -172,7 +172,7 @@ def _mark_shard_done(store, name: str, shard: str) -> None:
     #
     # THE LABEL IS AN `offer`, NOT `content` — corrected 2026-08-26. It read
     # `"content": f"shard done: {name}/{shard}"`, which is a TITLE: it says nothing that
-    # `source_name` and `shard` on this same doc do not already say. [John, 2026-08-25:
+    # `source_name` and `shard` on this same doc do not already say. [ruling:
     # *"context, offer, description, title — all the same field."*] `offer` is the one naming
     # field, and it is the field the lexical arm actually indexes — the same defect the 48
     # operator artifacts carried when none of them was findable.

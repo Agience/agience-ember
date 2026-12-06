@@ -86,7 +86,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--idref", required=True,
                     help="file of '<artifact_id> <content_ref>' pairs, one per line")
-    ap.add_argument("--local-corpus", default="/home/builder/genesis/local-corpus")
+    ap.add_argument("--local-corpus", default="local-corpus")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 

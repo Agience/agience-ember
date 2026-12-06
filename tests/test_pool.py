@@ -1,6 +1,6 @@
 """The work pool, exercised against both backends of the typed task seam.
 
-`pool.py` reaches the queue through eight typed store methods (`_TASK_API`). The
+`pool.py` reaches the queue through nine typed store methods (`_TASK_API`). The
 lattice backend (`LatticeArtifactStore`) implements them natively; an ArcadeDB
 connection that offers none of them gets `_ArcadeTaskPool`, which holds the
 equivalent raw SQL. This file runs the same assertions against both, so a change

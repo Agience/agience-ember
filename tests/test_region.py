@@ -196,7 +196,9 @@ def test_a_whitespace_valued_secret_survives_a_round_trip(tmp_path):
 
 
 def test_a_wrong_length_secret_file_is_not_half_used(tmp_path):
-    """A truncated/oversized file is not a usable secret — using it would derive ids no peer shares."""
+    """A truncated/oversized file is not a usable secret — using it would derive ids no peer
+    shares — and it is not an absent one either: reading it raises, naming the file."""
     from mantle.shard import region as _r
     (tmp_path / _r.SECRET_FILENAME).write_bytes(b"too short")
-    assert _r.principal_secret(tmp_path) is None
+    with pytest.raises(ValueError, match=_r.SECRET_FILENAME):
+        _r.principal_secret(tmp_path)

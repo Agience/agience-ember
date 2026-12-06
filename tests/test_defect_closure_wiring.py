@@ -84,7 +84,7 @@ def test_a_forged_token_falls_through_to_the_commons_not_to_a_person(env_delegat
 
     A rejected token must not fall through to `Delegate.get(store)`, which reads `EMBER_PRINCIPAL`
     and would hand the request the node's own principal."""
-    from mantle.shard import curate
+    from mantle.shard import commons
     from ember.surface import serve
     monkeypatch.setenv("EMBER_PRINCIPAL", "author@example.com")
     monkeypatch.delenv("EMBER_INVOKE_TOKEN", raising=False)
@@ -107,7 +107,7 @@ def test_a_forged_token_falls_through_to_the_commons_not_to_a_person(env_delegat
     assert _fired, ("the stubbed verifier was never called — serve.py is importing a different "
                     "module than this test patches, so the fail-closed assertion below would be "
                     "proving nothing")
-    assert d["person"] == curate.COMMONS_PRINCIPAL == "common@ground"
+    assert d["person"] == commons.COMMONS_PRINCIPAL == "common@ground"
     assert d["person"] != "author@example.com"
 
 
@@ -132,12 +132,12 @@ def test_the_commons_is_not_served_from_the_process_delegate_cache(env_delegate,
 
 def test_serve_reaches_the_commons_principal_by_import_not_by_a_literal():
     """A typed-in `"common@ground"` in serve.py would be a second home for the name, free to drift
-    from `curate.COMMONS_PRINCIPAL` and from `curate.LEGACY_COMMONS` (which keeps an existing store's
+    from `commons.COMMONS_PRINCIPAL` and from `commons.LEGACY_COMMONS` (which keeps an existing store's
     rows attributable). The name is imported, so there is one home for it."""
     src = (_EMBER / "surface" / "serve.py").read_text(encoding="utf-8")
     assert "COMMONS_PRINCIPAL" in src, "serve.py never mentions the commons principal at all"
     assert '"common@ground"' not in src and "'common@ground'" not in src, \
-        "serve.py hardcodes the commons principal instead of importing curate.COMMONS_PRINCIPAL"
+        "serve.py hardcodes the commons principal instead of importing commons.COMMONS_PRINCIPAL"
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════

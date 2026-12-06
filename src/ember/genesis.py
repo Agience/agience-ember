@@ -30,7 +30,6 @@ from ember.authorship import DEFAULT_AUTHOR
 import logging
 import os
 import time
-from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 #: Module logger. Fail-soft handlers here log through it rather than swallowing silently.
@@ -241,7 +240,7 @@ def bootstrap(store, *, author: str = DEFAULT_AUTHOR) -> Dict[str, int]:
     _mint(store, {
         "id": CITE_GENESIS,
         "content_type": CITATION_CONTENT_TYPE,
-        "context": {"dataset": "GENESIS (system-authored)", "provider": "Ember program (John + agent)",
+        "context": {"dataset": "GENESIS (system-authored)", "provider": "Ember program",
                     "kind": "citation", "role": "provenance anchor for the ontology, operators, "
                     "collections, and citations themselves", "provenance": P_HUMAN},
         "lemmas": ["genesis", "system", "provenance"],
@@ -1388,7 +1387,7 @@ def remember(store, text: str, *, principal: Optional[str] = None,
 
     With Mantle configured (`EMBER_MANTLE_URI`) the memory is the person's, in Mantle: it is created
     in their own memory collection over Mantle's API on their own token (`mantle`, a
-    `mantle_api.MantleAPI` on the caller's token), never in Ember's store (John, 2026-11-02)."""
+    `mantle_api.MantleAPI` on the caller's token), never in Ember's store."""
     from ember import mantle_api
     if not text or not text.strip():
         return {"stored": False, "reason": "empty"}
@@ -1445,7 +1444,7 @@ def _remember_in_mantle(mantle, text: str) -> Dict[str, Any]:
     return {"stored": True, "id": made["id"], "collection": col, "private": True}
 
 
-#: Why Ember shares nothing (John, 2026-11-02, review 11).
+#: Why Ember shares nothing (review 11).
 SHARE_REFUSED = ("Ember shares nothing: sharing happens only in the person's own session, at "
                  "Mantle, on their own sign-in")
 
@@ -1454,7 +1453,7 @@ def share(store, artifact_id: str, *, to_principal: Optional[str] = None,
           to_collection: str = "subjects",
           principal: Optional[str] = None, confirm: bool = False,
           stake: float = 1.0, mantle=None, to_public: bool = False) -> Dict[str, Any]:
-    """Refused, always. Ember shares nothing (John, 2026-11-02, review 11): sharing happens only in
+    """Refused, always. Ember shares nothing (review 11): sharing happens only in
     the person's own session. Ember keeps `remember` (a Create to the drop key) and the read check
     (a verdict). The signature stays so callers and operators get the refusal, not an error."""
     return {"shared": False, "id": artifact_id, "reason": SHARE_REFUSED}

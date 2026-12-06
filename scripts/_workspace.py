@@ -17,7 +17,7 @@ THREE LAYOUTS ARE REAL, and each is a place these programs actually run:
 
     a developer workspace   <root>/agience-ember, <root>/agience-mantle, …
     CI                      <repo>/.siblings/agience-mantle, …
-    node 45's deploy        /home/builder/genesis/chorus-src — source shipped FLATTENED, with no
+    a deploy                <deploy>/chorus-src — source shipped FLATTENED, with no
                             repository directory and no `src/` level
 
 The first two are found by looking for a marker. The third cannot be: it has a different shape, so

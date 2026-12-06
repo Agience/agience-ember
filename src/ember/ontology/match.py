@@ -32,7 +32,6 @@ geometric answer's clothes.
 from __future__ import annotations
 
 import math
-import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from weakref import WeakKeyDictionary
 
@@ -432,7 +431,7 @@ def _persist_geometry(g: Optional[dict]) -> None:
     `xi`, `gap`), so persisting here is what makes the whole-corpus pass cost once per corpus rather
     than once per process: `_GEOM_CACHE` is a module-level list and dies with the interpreter.
 
-    Measured on node 71 (2.15 M vertices), first call in a fresh process:
+    Measured on a deployed node (2.15 M vertices), first call in a fresh process:
 
         propagation_floor()  39.9 s … 158.4 s      second call 0.00 s
         spread_seeds 189 s … 213 s        second call 0.00 s

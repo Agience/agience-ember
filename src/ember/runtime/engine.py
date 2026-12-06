@@ -16,10 +16,8 @@ Disconnected operation is not a degraded mode here: the engine never needed the 
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import List, NoReturn, Optional, Protocol, Sequence
+from typing import NoReturn
 
-import numpy as np
 
 
 # `Evidence` and the `Engine` protocol are not defined in this module. The runner declares

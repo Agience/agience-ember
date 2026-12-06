@@ -37,7 +37,6 @@ runs on content the sender is permitted to touch.
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 from typing import Any, Dict, Optional, Tuple
 

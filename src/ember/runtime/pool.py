@@ -47,7 +47,7 @@ def _now() -> str:
 
 
 # ── the typed task seam ──────────────────────────────────────────────────────
-# Every queue operation in this module goes through one of eight typed methods.
+# Every queue operation in this module goes through one of nine typed methods.
 # No function below builds SQL.
 #
 # A typed method binds the call site to the backend: rename one and the caller
@@ -57,14 +57,14 @@ def _now() -> str:
 # `queue_stats` reports a healthy pending count (LATTICE-CONTRACT §5).
 #
 # Two backends satisfy the seam:
-#   * `LatticeArtifactStore` implements all eight natively (mantle.db).
+#   * `LatticeArtifactStore` implements all nine natively (mantle.db).
 #     This is the production backend.
 #   * An allowlisted raw connection gets `_ArcadeTaskPool`, which holds ArcadeDB
 #     SQL. `test_pool.py` exercises both sides, which is what keeps the allowlist
 #     mechanism exercised.
 
 _TASK_API = ("pending_window", "try_claim", "renew_lease", "claimed",
-             "active_claims", "recent_terminal", "release", "count_by_status")
+             "active_claims", "recent_terminal", "release", "count_by_status", "sweep_lapsed")
 
 
 def _tasks(store):
@@ -96,8 +96,12 @@ def _tasks(store):
     return _ArcadeTaskPool(a)
 
 
+#: The lease on the ArcadeDB backend, which has no store-wide lease of its own.
+ARCADE_LEASE_S = 120.0
+
+
 class _ArcadeTaskPool:
-    """The eight typed methods, over ArcadeDB SQL.
+    """The nine typed methods, over ArcadeDB SQL.
 
     This class is the one place in the module that touches `store.artifacts.c`.
     Two shapes in the SQL below are load-bearing:
@@ -191,6 +195,26 @@ class _ArcadeTaskPool:
             "UPDATE Artifact SET claimed_at = :t WHERE id = :id AND status = 'claimed'",
             {"t": now_iso, "id": task_id})) >= 1
 
+    def sweep_lapsed(self, *, lease_s=None, content_type=None, limit=1000, **_):
+        """`LatticeArtifactStore.sweep_lapsed` over this backend's `claimed` and `release`: every
+        claim whose lease (`claimed_at` + `lease_s`) has run out goes back to `pending`. `release`
+        compares on status='claimed', so a claim renewed in the gap is returned only by a later
+        sweep. Returns one `{"id", "claimed_by", "claimed_at"}` per task returned."""
+        if lease_s is None:
+            lease_s = ARCADE_LEASE_S
+        now = time.time()
+        out = []
+        for r in self.claimed(content_type or TASK_CT, limit=limit):
+            try:
+                ca = str(r.get("claimed_at") or "").replace("Z", "+00:00")
+                age = now - datetime.fromisoformat(ca).timestamp()
+            except ValueError:
+                age = float("inf")         # absent or unreadable: no lease left
+            if age > float(lease_s) and self.release(r["id"], to_status="pending"):
+                out.append({"id": r["id"], "claimed_by": r.get("claimed_by"),
+                            "claimed_at": r.get("claimed_at")})
+        return out
+
     def count_by_status(self, content_type, statuses=("pending", "claimed", "done",
                                                       "failed", "dead")):
         out = {}
@@ -274,26 +298,15 @@ def renew_lease(store, task_id: str) -> bool:
     return bool(_tasks(store).renew_lease(task_id, now_iso=_now()))
 
 
-def reclaim_stale(store, *, lease_s: float = 120.0) -> int:
-    """Return tasks whose lease has expired (a worker died mid-task, no renewal) to the pending queue
-    — self-healing: no task is lost when a worker crashes or is retired. Deterministic."""
-    import datetime as _dt
-    tasks = _tasks(store)
-    now = time.time()
-    reset = 0
-    for r in tasks.claimed(TASK_CT):
-        ca = r.get("claimed_at")
-        try:
-            age = now - _dt.datetime.fromisoformat(ca).timestamp() if ca else 1e9
-        except Exception:
-            age = 1e9                      # unparseable/absent lease -> treat as expired
-        if age > lease_s:
-            # `release` is a compare-and-set on status='claimed', so a worker that renewed
-            # its lease in the gap between the read above and this write keeps its task —
-            # the release simply reports False and is not counted.
-            if tasks.release(r["id"], to_status="pending"):
-                reset += 1
-    return reset
+def reclaim_stale(store, *, lease_s: Optional[float] = None) -> int:
+    """Return tasks whose lease has lapsed (a worker died mid-task, no renewal) to the pending
+    queue, and say how many — self-healing: no task is lost when a worker crashes or is retired.
+
+    The sweep is the store's own (`sweep_lapsed`): on the lattice backend it is Mantle's one lease
+    sweep, a compare-and-set on the lease it read, so a worker that renews in the gap keeps its
+    task. `lease_s` defaults to the store's lease (`mantle.db.vertex.lease_seconds`: the renew
+    interval times the lease factor)."""
+    return len(_tasks(store).sweep_lapsed(lease_s=lease_s, content_type=TASK_CT))
 
 
 def complete(store, task_id: str, *, ok: bool = True, result: Any = None) -> None:

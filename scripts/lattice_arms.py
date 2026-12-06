@@ -34,7 +34,7 @@ WordNet is loaded from a local file, not the live store
 -------------------------------------------------------
 The ontology driver's `_load_index()` reads 117,659 artifacts through `open_store()`. This module
 populates the same module singleton from a local keyset export instead, using the driver's own
-`Synset` class and the real geometry code. Nothing is reimplemented and node 71 is not scanned.
+`Synset` class and the real geometry code. Nothing is reimplemented and no deployed store is scanned.
 
 Nothing here is a default: not FTS5, not centering, not `oov="skip"`. This is a measuring
 instrument; enabling any of those is a separate decision that follows from the table it produces.

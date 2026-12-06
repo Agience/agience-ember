@@ -60,8 +60,8 @@ def _load_minhash():
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--local-corpus", default="/home/builder/genesis/local-corpus")
-    ap.add_argument("--out", default="/home/builder/genesis/lattice/work/signatures.sqlite")
+    ap.add_argument("--local-corpus", default="local-corpus")
+    ap.add_argument("--out", default="lattice/work/signatures.sqlite")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--report", type=float, default=60.0)

@@ -108,7 +108,7 @@ def test_a_special_purpose_token_resolves_to_the_commons(origin, monkeypatch, to
     import sys
     import types
     from ember.surface import serve
-    from mantle.shard.curate import COMMONS_PRINCIPAL
+    from mantle.shard.commons import COMMONS_PRINCIPAL
 
     seen = []
     mod = types.ModuleType("ember.runtime.delegate")

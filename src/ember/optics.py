@@ -1699,7 +1699,6 @@ def sequence_operator(rows, *, depth: int, window_rows_per_feature: int = 1):
     is too short to embed and there is nothing to fit."""
     import math
 
-    import numpy as np
     A = _own_precision(rows)
     if A.ndim != 2 or A.shape[0] <= depth:
         return None
@@ -1742,7 +1741,6 @@ def embed(X, d: int):
 
     Returns `X` unchanged when the series is too short to embed at that depth, rather than producing
     a frame with fabricated rows."""
-    import numpy as np
     A = _own_precision(X)
     if d <= 1 or A.ndim != 2 or A.shape[0] <= d:
         return A
@@ -1756,7 +1754,6 @@ def fit_dynamics(X, *, forgetting: float = 1.0, rank=None):
     Order is the whole signal here, more so than for a static read: a shuffled trajectory has no
     dynamics to fit, and the fit still returns an object, so the caller supplies the trajectory in
     the order it happened."""
-    import numpy as np
     A = _own_precision(X)
     if A.ndim != 2 or A.shape[0] < 2:
         return None
@@ -1776,7 +1773,6 @@ def dynamics_state(n_features: int, *, forgetting: float = 1.0, rank=None):
 
 def decay_profile(W):
     """The signal's own ordered-axis autocorrelation C(tau) — its optical transfer function."""
-    import numpy as np
     A = _own_precision(W)
     if A.ndim != 2 or _null_dof(A)[0] <= 0:
         return None
@@ -1845,7 +1841,6 @@ def certificate(rows) -> Optional[dict]:
     non-stationarity — that is, more than one mode.
 
     `rows` is (T, F); None when the frame carries no read."""
-    import numpy as np
     W = _as_ordered_matrix(rows)
     if not _carries_read(W):
         return None
@@ -1905,7 +1900,6 @@ def mode_significance(rows) -> Optional[list]:
     probability from which no cutoff can be read back out. The level belongs to the null
     (`correlated_null` / `derived_null`) — see the `far` block at the head of this module.
     """
-    import numpy as np
     W = _as_ordered_matrix(rows)
     if not _carries_read(W):
         return None

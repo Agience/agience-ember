@@ -251,7 +251,7 @@ def main() -> int:
     #   * `ic IS NULL` cannot ride an index — the LSM nullStrategy is SKIP, so null rows are not in
     #     the index at all. Negations and IS NULL are post-filters.
     #   * the `content_type = :ct` half is indexed, but an indexed equality is cheap only on a
-    #     selective value: measured on node 71 (5,657,386 rows) a 48-row type answered in 0.12s
+    #     selective value: measured on a deployed node (5,657,386 rows) a 48-row type answered in 0.12s
     #     while text/markdown (~6M rows) timed out at 120s. text/x-wordnet is ~10^5 rows —
     #     mid-range, so each page re-walks the whole wordnet set rather than seeking.
     # So this is O(wordnet_rows) per page, O(wordnet_rows * pages) overall. That is the accepted

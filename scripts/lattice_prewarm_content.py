@@ -27,7 +27,7 @@ fail there. Only `mf.decrypt` is skipped, because `local-corpus` already holds p
 `pull.py` decrypted and sha256-verified it on the way in.
 
     python3 lattice_prewarm_content.py --target work/corpus.db --cas work/cas \\
-        --local-corpus /home/builder/genesis/local-corpus
+        --local-corpus local-corpus
 """
 from __future__ import annotations
 
@@ -51,8 +51,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--cas", required=True)
-    ap.add_argument("--local-corpus", default="/home/builder/genesis/local-corpus")
-    ap.add_argument("--keys-dir", default="/home/builder/genesis/keys")
+    ap.add_argument("--local-corpus", default="local-corpus")
+    ap.add_argument("--keys-dir", default="keys")
     ap.add_argument("--chunk", type=int, default=5000)
     ap.add_argument("--report", type=float, default=30.0)
     ap.add_argument("--limit", type=int, default=0)

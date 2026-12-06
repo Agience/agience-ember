@@ -37,13 +37,13 @@ import time
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
-    ap.add_argument("--sigs", default="/home/builder/genesis/lattice/work/signatures.sqlite")
+    ap.add_argument("--sigs", default="lattice/work/signatures.sqlite")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--chunk", type=int, default=2000)
     ap.add_argument("--report", type=float, default=30.0)
     args = ap.parse_args()
 
-    sys.path.insert(0, "/home/builder/genesis/lattice/pysrc")
+    sys.path.insert(0, "lattice/pysrc")
     from mantle.db.vertex import LatticeArtifactStore
 
     # ── the side tables. One per worker; ATTACH them all and read as one. ────────────────────

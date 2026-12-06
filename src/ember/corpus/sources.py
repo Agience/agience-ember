@@ -22,10 +22,8 @@ from ember.lattice_mint import _stored_state
 import hashlib
 import os
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, Iterable, List, Optional, Protocol
-from urllib.parse import urlparse
+from typing import Callable, Dict, Iterable, List, Optional
 
 SOURCE_CONTENT_TYPE = "application/vnd.agience.source+json"
 

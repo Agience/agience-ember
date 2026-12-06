@@ -37,7 +37,7 @@ def test_unauthenticated_request_reads_as_the_commons_not_as_a_person(monkeypatc
 
     The fault this pins grants more access than intended rather than less, so it produces
     no user complaint and no error; the test is the only place it becomes visible."""
-    from mantle.shard import curate
+    from mantle.shard import commons
     from ember.surface import serve
 
     # The node is deployed as a person, which is legitimate: `EMBER_PRINCIPAL` names who
@@ -60,9 +60,9 @@ def test_unauthenticated_request_reads_as_the_commons_not_as_a_person(monkeypatc
 
     serve._resolve_delegate(_Handler(), store=object())
 
-    assert captured["person"] == curate.COMMONS_PRINCIPAL, (
+    assert captured["person"] == commons.COMMONS_PRINCIPAL, (
         f"an unauthenticated request resolved to {captured['person']!r}; it must read as "
-        f"the commons ({curate.COMMONS_PRINCIPAL!r}), never as whoever the node runs as"
+        f"the commons ({commons.COMMONS_PRINCIPAL!r}), never as whoever the node runs as"
     )
     assert captured["person"] != "author@example.com"
 
@@ -73,7 +73,7 @@ def test_the_commons_delegate_id_is_pinned_so_the_cache_cannot_hand_back_a_perso
     `EMBER_DELEGATE_ID` when none is given, so on a node that sets both env vars a
     `person=` argument alone would return the delegate already built for
     `$EMBER_DELEGATE_ID`, carrying `EMBER_PRINCIPAL` and that person's screen."""
-    from mantle.shard import curate
+    from mantle.shard import commons
     from ember.surface import serve
 
     monkeypatch.setenv("EMBER_PRINCIPAL", "author@example.com")
@@ -97,7 +97,7 @@ def test_the_commons_delegate_id_is_pinned_so_the_cache_cannot_hand_back_a_perso
         "the commons resolved onto the node's own delegate id; the cache is keyed on id, "
         "so this hands back that person's Delegate with `person=` discarded"
     )
-    assert curate.COMMONS_PRINCIPAL in captured["id"]
+    assert commons.COMMONS_PRINCIPAL in captured["id"]
 
 
 # ──────────────────────────────────────────────────────────────────────────────

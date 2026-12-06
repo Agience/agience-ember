@@ -381,7 +381,7 @@ def check_coordinates(db: sqlite3.Connection, ember_src: str) -> None:
 
     # ── the 1e+300 sentinel: a live upstream corpus defect ────────────────────────────────────
     # `ic = 1e+300` appears on 32% of the slice's synsets, with `ic_status` absent on every one.
-    # The values are bit-identical to node 71's, so the migration carries them faithfully; the
+    # The values are bit-identical to the source extract's, so the migration carries them faithfully; the
     # defect is upstream and live:
     #
     #   * `geometry.ic_of` guards with `math.isfinite(v)`, and 1e+300 is finite, so it passes
@@ -393,14 +393,14 @@ def check_coordinates(db: sqlite3.Connection, ember_src: str) -> None:
     #
     # The migration leaves these intact. Rewriting 1e+300 to "absent" is the end state that
     # enrich_wordnet.py already intends, but it changes the semantic arm for a third of the
-    # lexicon, and §P2 scopes a field shortfall as "a targeted keyed backfill from 71 -- not a
+    # lexicon, and §P2 scopes a field shortfall as "a targeted keyed backfill from the source -- not a
     # re-plan." Resolving it is outside this script's scope, so it is reported rather than fixed.
     rec("ic has no non-physical sentinel", PASS if not sent else FAIL,
         "no sentinel IC values" if not sent else
         "%d/%d synset(s) carry ic=1e+300 with ic_status ABSENT -- a non-physical value that "
         "`math.isfinite` does NOT filter, so it reaches jc_tree and sparse_vec directly. "
         "LIVE UPSTREAM DEFECT, carried faithfully by this migration (values are bit-identical "
-        "to node 71). Examples: %s" % (len(sent), len(idx), ", ".join(sorted(sent)[:4])))
+        "to the source extract). Examples: %s" % (len(sent), len(idx), ", ".join(sorted(sent)[:4])))
 
     if not phys:
         return rec("JC coordinate exact", FAIL,
@@ -434,9 +434,9 @@ def check_coordinates(db: sqlite3.Connection, ember_src: str) -> None:
     #   None  not enriched. The field was never recovered, so the ancestry is unknown, and
     #         `tree_path` stops there as though it had found a root.
     #
-    # Contract §5.1.3 gives the cause: node 45 is a strict subset of node 71, missing ~2,000
+    # Contract §5.1.3 gives the cause: the build node's extract is a strict subset of the source extract, missing ~2,000
     # `wn-*` artifacts scattered alphabetically. The slice's hypernym closure pulls ancestors out
-    # of node 71's extract; enrichment then tries to recover their fields from node 45, which does
+    # of the source extract; enrichment then tries to recover their fields from the build node's, which does
     # not have them. Measured here: `physical_condition.n.01` is present as a vertex with
     # `hypernyms = None`, so every descendant's path terminates on it prematurely and the
     # telescoping sum loses `IC(that node)` — which is exactly the residual.
@@ -764,9 +764,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--store", required=True)
-    ap.add_argument("--cas", default="/home/builder/genesis/lattice/work/cas")
-    ap.add_argument("--ember-src", default="/home/builder/genesis/ember-src")
-    ap.add_argument("--keys-dir", default="/home/builder/genesis/keys")
+    ap.add_argument("--cas", default="lattice/work/cas")
+    ap.add_argument("--ember-src", default="ember-src")
+    ap.add_argument("--keys-dir", default="keys")
     ap.add_argument("--words", default="dog,water,city")
     ap.add_argument("--expect-no-network", action="store_true")
     a = ap.parse_args(argv)

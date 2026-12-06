@@ -61,7 +61,7 @@ def metrics(bundle, *, cache_ok: bool = True) -> Dict:
 
     The by_content_type map this produces is also the cheap source for per-type counts elsewhere
     (browse.status_page, stats.write_stats): one scan, many readers, instead of a live count(*) on
-    bulk values, which an index does not make cheap (measured on node 71: text/markdown timed out
+    bulk values, which an index does not make cheap (measured on a deployed node: text/markdown timed out
     at 120s while a 48-row type took 0.12s)."""
     import time as _t
     sid = id(bundle.artifacts)

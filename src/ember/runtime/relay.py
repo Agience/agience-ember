@@ -34,7 +34,6 @@ import json
 import time
 from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple
 
-from mantle.mesh.manifest import ShardManifest
 from mantle.mesh.node import MeshNode, ShardVerifyError
 
 # What the injected transport must provide: (peer, region) -> (manifest, items) or (None, None).

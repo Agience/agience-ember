@@ -5,6 +5,13 @@ All notable changes to `agience-ember` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-06
+
+### Changed
+- The commons principal is read from `mantle.shard.commons`. Needs the Mantle that has it.
+- A worker's lapsed lease is returned to the queue by the store's own lease sweep (`sweep_lapsed`), and the lease length is the store's (renew interval times a factor) rather than a fixed 120 seconds. Needs the Mantle that has `sweep_lapsed`.
+- Ships unchanged from 0.2.6 in the 202611.30 platform release.
+
 ## [0.2.6] - 2026-11-30
 
 ### Added
@@ -43,7 +50,7 @@ All notable changes to `agience-ember` are recorded here. The format follows
 - Ember's refresh names its client (`client_id`, `EMBER_ORIGIN_CLIENT_ID`, default `platform`), which Origin now checks against the family.
 
 ### Changed (review 11)
-- Ember shares nothing (John, 2026-11-02): `share` and `op.share` are refused in every mode, and Ember's Mantle client makes no grant. Sharing happens only in the person's own session. Ember keeps `remember` (a Create to the drop key) and the read check (a verdict).
+- Ember shares nothing: `share` and `op.share` are refused in every mode, and Ember's Mantle client makes no grant. Sharing happens only in the person's own session. Ember keeps `remember` (a Create to the drop key) and the read check (a verdict).
 - Ember's own credential is the delegation Origin issues to Ember's account: Ember no longer exchanges it to narrow itself. The refresh answer is capped while it streams.
 - The store refusal sees through Windows long-path (`\\?\`) and `localhost` administrative-share spellings, refuses a hard-linked store file or one that is, by identity, a file in Mantle's folders, covers `EMBER_CONTENT_DIR`, and checks the opened store again.
 - A delegation issued before its person's published sign-in bound is refused (`prism.trust.not_before`).

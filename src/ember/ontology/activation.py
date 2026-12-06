@@ -21,9 +21,8 @@ rules. Tense is amplitude on the forgetting screen (`ember/signal/forgetting.py`
 from __future__ import annotations
 
 import math
-import re
 import threading
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from prism import law as _law
 
@@ -1567,4 +1566,4 @@ def _observe_field(d, acts) -> None:
 # recognition primitives' callers (`delegate.load_obs`, tests) reach it without the genesis op-table.
 # The conversation acts that write triples and messages live in `lumen/conversation.py`;
 # `_ensure_private`, the grant-minter those acts call, is reachable from `ember.genesis`.
-from prism.grounding import TRIPLE_TYPE  # noqa: E402  (stable re-export)
+from prism.grounding import TRIPLE_TYPE  # noqa: E402,F401  (stable re-export)

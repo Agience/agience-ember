@@ -13,7 +13,7 @@ denominator is the manifest, not the set the corpus needs.
 
 ## No boto3
 
-Node 45 has no pip, no ensurepip, and boto3 nowhere on disk. `curl` 8.18 signs SigV4 natively
+The build node has no pip, no ensurepip, and boto3 nowhere on disk. `curl` 8.18 signs SigV4 natively
 (`--aws-sigv4`), a published feature rather than hand-rolled request signing — and a hand-rolled
 signer has to be right on the first try, with no way to tell when it is subtly wrong.
 
@@ -106,8 +106,8 @@ def fetch(ref: str, *, endpoint: str, bucket: str, region: str, keys_dir: str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--refs", required=True, help="file with one content_ref per line")
-    ap.add_argument("--local-corpus", default="/home/builder/genesis/local-corpus")
-    ap.add_argument("--keys-dir", default="/home/builder/genesis/keys")
+    ap.add_argument("--local-corpus", default="local-corpus")
+    ap.add_argument("--keys-dir", default="keys")
     ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT,
                     help="object-store endpoint (or $EMBER_OVH_ENDPOINT)")
     ap.add_argument("--bucket", default=DEFAULT_BUCKET,

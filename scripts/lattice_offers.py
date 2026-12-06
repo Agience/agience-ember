@@ -4,7 +4,7 @@
 An offer is what an artifact advertises: the `context` a query resonates against. This pass fills
 it by projection from fields the row already carries — never by composition, never by a model.
 
-This runs without the content pass. Measured on node 45 (stratified over 4 leaf buckets, n=2,798
+This runs without the content pass. Measured on a build node (stratified over 4 leaf buckets, n=2,798
 `text/markdown`): `title` 100%, `lemmas` 100%, `content_ref` 100%, `context` 0%. And
 `type.text/markdown`'s `context_schema.required` is `["kind", "title"]` — `summary` is optional.
 So the offer's required fields are fully available with no CAS fetch, and 6.11M rows can go from
@@ -77,16 +77,15 @@ def _load_offer_module():
     """
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
-    # The repo layout and node 45's deploy layout differ, so both are tried. On 45 the source
-    # ships flattened; a path that resolves in only one of the two places this script runs is a
+    # The repo layout and a flattened deploy layout differ, so both are tried. In a deploy the
+    # source ships flattened; a path that resolves in only one of the two places this script runs is a
     # latent break either way.
-    # The repo layout (developer OR CI — `_workspace` knows both) and node 45's flattened deploy.
+    # The repo layout (developer OR CI — `_workspace` knows both) and a flattened deploy beside this checkout.
     # The hand-written list had only the developer spelling of the first, so under CI it fell
     # through to two paths that exist on exactly one machine and stopped with a FATAL naming three
     # places none of which was where the checkout actually was.
     _chorus = _workspace.src("agience-chorus")
     cands = [os.path.join(_chorus, "agience_chorus", "sage", "offer.py") if _chorus else None,
-             "/home/builder/genesis/chorus-src/sage/offer.py",                    # 45 deploy
              os.path.join(here, "..", "..", "chorus-src", "sage", "offer.py")]
     cands = [c for c in cands if c]
     path = next((c for c in cands if os.path.exists(c)), None)

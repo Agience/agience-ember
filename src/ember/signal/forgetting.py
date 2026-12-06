@@ -1065,11 +1065,11 @@ def _demo():
     print("=" * 78)
     print("TENSE = amplitude on the MEASURED decay curve. No is/was flag, and no floor.")
     print("-" * 78)
-    print(f"tick 0: OBSERVED  '{dog.name()} {howl.name()}'  (witness: john — 'I was there')\n")
-    scr.observe(howl, tick=0, witness="john")
+    print(f"tick 0: OBSERVED  '{dog.name()} {howl.name()}'  (witness: alice — 'I was there')\n")
+    scr.observe(howl, tick=0, witness="alice")
     for t, c in enumerate([dog, _syn("animal.n.01"), _syn("sound.n.04")], start=1):
         if c is not None:
-            scr.observe(c, tick=t, witness="john")
+            scr.observe(c, tick=t, witness="alice")
 
     header = f"{'tick':>4} | {'a(now)':>9} | {'tense':>5} | reading of  \"the dog ___\""
     print(header)

@@ -12,8 +12,7 @@ it), and sage's `content_search` imports the whole cluster (`terms`/`_df`/`_sali
 
 Provenance
 ----------
-Vendored from `agience-mantle`, `src/mantle/ontology/corpus_stats.py` (Apache-2.0, Copyright Ikailo
-Inc.), at commit `9768c5f`; mantle removed it in `a7cfd0c` alongside the FTS index it reads. It
+Vendored from `agience-mantle`, `src/mantle/ontology/corpus_stats.py` (Apache-2.0), at commit `9768c5f`; mantle removed it in `a7cfd0c` alongside the FTS index it reads. It
 follows that index to ember. Copied unmodified apart from this note and the `fts` import path.
 """
 from __future__ import annotations

@@ -37,7 +37,7 @@ unknown and must not be read as fine.
 
 Provenance
 ----------
-Vendored from `agience-mantle`, `src/mantle/ontology/embed.py` (Apache-2.0, Copyright Ikailo Inc.),
+Vendored from `agience-mantle`, `src/mantle/ontology/embed.py` (Apache-2.0),
 at commit `9768c5f`; mantle removed it in `a7cfd0c`. Mantle is the storage layer and an embedder is
 not database code, so it moved to its only consumer. Copied unmodified apart from this note and the
 module path. It still reads mantle's anchor set (`mantle.search.anchors`) — the canonical coordinate

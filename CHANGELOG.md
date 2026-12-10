@@ -5,6 +5,11 @@ All notable changes to `agience-ember` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-09
+
+### Changed
+- Tests only; the package is unchanged from 0.2.7. The region test expects a secret of the wrong length to be refused, as Mantle's `principal_secret` now does. The reach test counts as demand only a copy of a peer's row, never a row the node wrote itself, as Mantle's sync does.
+
 ## [0.2.7] - 2026-12-06
 
 ### Changed

@@ -1,4 +1,4 @@
-"""The offline WordNet fixture measures geometry from the index it installs (B-1081).
+"""The offline WordNet fixture measures geometry from the index it installs.
 
 A test that read the corpus geometry before any index existed leaves `None` cached in
 `ember.ontology.match`, and installing an index moves neither the generation that cache is keyed

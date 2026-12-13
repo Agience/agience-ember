@@ -252,8 +252,8 @@ def test_the_wire_ember_imports_from_prism_is_importable():
 def test_the_screen_the_instrument_hands_back_is_the_packages_own():
     """The instrument must RETURN the instrument object, not merely avoid importing one.
 
-    MOVED HERE FROM `agience-crystal` ON 2026-08-25 [John: the instrument must not be named in
-    crystal; move the tests that need it to a repo that can support it]. Crystal's
+    It lives here, not in `agience-crystal`: the instrument is not named in crystal, so the tests
+    that need it live in a repo that can support it. Crystal's
     `test_embodiment_injection.py` carried this line as the control for every parametrised test in
     that file:
 

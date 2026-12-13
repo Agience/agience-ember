@@ -5,6 +5,11 @@ All notable changes to `agience-ember` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-12
+
+### Changed
+- Tests only; the package is unchanged from 0.2.8. Test notes state each rule as the rule, with no person, date or internal id.
+
 ## [0.2.8] - 2026-12-09
 
 ### Changed

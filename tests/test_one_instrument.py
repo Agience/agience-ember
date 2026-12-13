@@ -119,7 +119,7 @@ def test_the_exemption_names_exactly_one_file():
     assert found == ["agience-ember/ember/optics.py"], (
         "expected exactly one exempted file -- ember's instrument -- and found %r.\n"
         "Every name in this list may import entroptics with nothing checking it. If a second door "
-        "is genuinely wanted, that is a decision for John, not a filename collision." % (found,))
+        "is genuinely wanted, that is a design decision, not a filename collision." % (found,))
 
 
 def test_the_scan_can_parse_every_file_it_claims_to_scan():

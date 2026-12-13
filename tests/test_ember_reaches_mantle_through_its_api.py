@@ -1,4 +1,4 @@
-"""Ember reaches Mantle through Mantle's HTTP API, never through Mantle's store (John, 2026-11-02).
+"""Ember reaches Mantle through Mantle's HTTP API, never through Mantle's store.
 
 Ember keeps its own store, in its own folder, under its own key: its corpus, operators, index and
 records. What belongs to a person is Mantle's, and Ember reads and writes it over Mantle's routes:

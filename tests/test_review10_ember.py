@@ -1,6 +1,6 @@
 """Review 10: Ember acts for a person without ever opening their content.
 
-John, 2026-11-02: under custody Ember does everything except open keys.
+Under custody Ember does everything except open keys.
 
 * remember: a Create into the person's own memory collection, which Mantle makes at their sign-in.
   Ember names it by its derived id and never creates or reads it, so the memory is sealed to the

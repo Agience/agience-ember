@@ -2,8 +2,7 @@
 
 ## The gap this closes
 
-> John: *"Who cares if wordnet doesn't have it??? Of course it wouldn't. Every artifact should be
-> independent."*
+Every artifact is independent: one the lexicon never named is still placed, by its own relations.
 
 `ANCHOR_LABEL` is `"lex:en"` and `candidates()` walked `("lex:en", "assoc:en")` — **both lemma-hub
 edges**. So an artifact the English lexicon never named had no anchors, no candidates and no

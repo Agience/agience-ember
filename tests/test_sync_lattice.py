@@ -856,7 +856,7 @@ def test_reach_prefers_the_measured_useful_peer(monkeypatch, tmp_path):
     v.put_artifact({"id": "node-C", "content_type": sync._OBSERVER_CT, "node": "node-C",
                     "content_ref": "cas/c"})
     # Each peer-artifact is a copy B holds of a row its peer wrote: demand counts only such copies,
-    # never a row B authored itself (mantle B-5595).
+    # never a row B authored itself.
     real = v.version_of
 
     def from_its_peer(aid):

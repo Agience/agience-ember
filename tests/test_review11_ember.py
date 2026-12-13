@@ -1,6 +1,6 @@
 """Review 11, Ember.
 
-* Ember shares nothing (John, 2026-11-02): sharing happens only in the person's own session. Ember
+* Ember shares nothing: sharing happens only in the person's own session. Ember
   keeps remember (a Create to the drop key) and the read check (a verdict).
 * Ember's own credential comes from Origin already narrowed: its refresh answer is an Ember
   delegation, and Ember exchanges nothing to narrow itself (M5).

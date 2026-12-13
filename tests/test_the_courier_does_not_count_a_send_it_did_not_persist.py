@@ -7,7 +7,7 @@ published it again — every tick, for as long as the store kept refusing, with 
 send that was never durably recorded and nothing said anywhere.
 
 AND THE DUPLICATE SEND ITSELF IS HARMLESS — MEASURED, NOT ASSUMED, WHICH IS WHY NO DEDUPE WAS
-ADDED. The question put to John was whether receivers are idempotent. Reading the other half of this
+ADDED. The question was whether receivers are idempotent. Reading the other half of this
 same file answers it: the wire is idempotent end to end, keyed on the message id.
 
   · `wire_filename` is `<ts>-<from>-<id>.json` — deterministic per message, so a republish

@@ -161,7 +161,7 @@ def test_a_dark_row_is_still_findable_or_it_can_never_be_described():
 
 def test_a_sealed_row_never_enters_the_node_wide_index():
     """This index answers which rows carry a word, for any caller. A person's sealed content is
-    searched through Mantle's per-owner index instead (John, 2026-10-31)."""
+    searched through Mantle's per-owner index instead."""
     L = _lattice()
     lx.index_for(L.db, [_doc("wn-pub", gloss="a domesticated canine")])
     sealed_ctx = {**_doc("note-sealed", gloss="a domesticated canine"),

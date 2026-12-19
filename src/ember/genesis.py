@@ -318,6 +318,12 @@ def bootstrap(store, *, author: str = DEFAULT_AUTHOR) -> Dict[str, int]:
         })
         summary["collections"] += 1
 
+    # The curriculum stays on the node that holds it: its stage collections are kept local, so no row of
+    # theirs is peered (Pharos, peering-a-local-shard-with-a-hosted-shard.md, by collection; B-9120).
+    keep = getattr(store.artifacts, "keep_local", None)
+    if keep is not None:
+        keep([cid for cid, _n, kind, *_rest in SEED_COLLECTIONS if kind == "stage"])
+
     # collection DAG edges (sub_collection_of) — do AFTER all collections exist
     for cid, name, kind, stage_index, parent, desc in SEED_COLLECTIONS:
         if parent and _ensure_edge(store, cid, parent, "sub_collection_of"):

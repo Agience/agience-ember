@@ -1,5 +1,15 @@
 # Contributing to Agience Ember
 
+## Build and test
+
+No keys or services are needed. [CLAUDE.md](CLAUDE.md) is the brief for a contributor's agent, with
+where the design lives.
+
+```bash
+pip install -e '.[dev]' agience-origin
+python -m pytest -q src/ember tests/
+```
+
 ## Contributing
 
 Fork, branch from `main`, sign off every commit (`git commit -s`) to certify the

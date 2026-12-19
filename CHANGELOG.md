@@ -5,6 +5,11 @@ All notable changes to `agience-ember` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-18
+
+### Changed
+- CONTRIBUTING.md gives the install and test commands for a fresh checkout, and CLAUDE.md briefs an agent that works on this repository.
+
 ## [0.2.9] - 2026-12-12
 
 ### Changed
